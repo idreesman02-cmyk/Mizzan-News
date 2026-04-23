@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mizan News — Balanced World Reporting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── DESIGN TOKENS ── */
+  :root {
+    --bg:          #0b0c0f;
+    --surface:     #111318;
+    --surface2:    #181b22;
+    --border:      rgba(255,255,255,0.07);
+    --border2:     rgba(255,255,255,0.12);
+    --text:        #e8e9ed;
+    --text-dim:    #7e8394;
+    --text-faint:  #454a57;
+    --accent:      #c8a96e;         /* warm gold */
+    --accent2:     #5b8c6e;         /* muted sage */
+    --accent3:     #4a7fb5;         /* slate blue */
+    --red:         #c0392b;
+    --glow:        rgba(200,169,110,0.12);
+    --radius:      12px;
+    --radius-sm:   7px;
+    --transition:  0.22s cubic-bezier(.4,0,.2,1);
+    --font-head:   'Playfair Display', Georgia, serif;
+    --font-body:   'DM Sans', sans-serif;
+    --font-mono:   'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11,12,15,0.88);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 28px;
+    display: flex; align-items: center; gap: 24px;
+    height: 68px;
+  }
+
+  .logo {
+    display: flex; align-items: baseline; gap: 8px;
+    text-decoration: none; flex-shrink: 0;
+  }
+  .logo-text {
+    font-family: var(--font-head);
+    font-size: 1.55rem; font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .logo-sub {
+    font-family: var(--font-mono);
+    font-size: 0.62rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    line-height: 1;
+  }
+  .logo-divider {
+    width: 1px; height: 26px;
+    background: var(--border2); flex-shrink: 0;
+  }
+
+  /* search */
+  .search-wrap {
+    flex: 1; max-width: 420px; position: relative;
+  }
+  .search-wrap svg {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; color: var(--text-faint);
+  }
+  #searchInput {
+    width: 100%; padding: 9px 14px 9px 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    color: var(--text); font-family: var(--font-body); font-size: 0.875rem;
+    outline: none; transition: border var(--transition), box-shadow var(--transition);
+  }
+  #searchInput::placeholder { color: var(--text-faint); }
+  #searchInput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  /* stats badge */
+  .header-stats {
+    margin-left: auto; flex-shrink: 0;
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* ── HERO BAND ── */
+  .hero-band {
+    background: linear-gradient(135deg, #0e1117 0%, #131820 50%, #0d1210 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 44px 28px 40px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero-band::before {
+    content: '';
+    position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+    width: 560px; height: 200px;
+    background: radial-gradient(ellipse, rgba(200,169,110,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tagline {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: var(--font-head);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900; line-height: 1.12;
+    color: var(--text); letter-spacing: -0.025em;
+  }
+  .hero-title em { color: var(--accent); font-style: italic; }
+  .hero-desc {
+    margin-top: 10px; color: var(--text-dim); font-size: 0.9rem;
+    max-width: 480px; margin-inline: auto;
+  }
+
+  /* ── FILTER TABS ── */
+  .filter-bar {
+    max-width: 1280px; margin: 0 auto;
+    padding: 18px 28px 0;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .filter-label {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--text-faint); margin-right: 4px;
+  }
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim); font-family: var(--font-body); font-size: 0.8rem;
+    cursor: pointer; transition: all var(--transition);
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #0b0c0f; font-weight: 600;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1280px; margin: 0 auto;
+    padding: 28px 28px 64px;
+  }
+
+  /* ── SECTION HEADING ── */
+  .section-row {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 22px;
+  }
+  .section-label {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--text-dim);
+  }
+  .section-line {
+    flex: 1; height: 1px; background: var(--border);
+  }
+  .section-count {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--text-faint);
+  }
+
+  /* ── NEWS GRID ── */
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+
+  /* ── NEWS CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 22px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative; overflow: hidden;
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    cursor: default;
+    animation: cardIn 0.38s ease both;
+  }
+  .card:nth-child(1)  { animation-delay: 0.02s; }
+  .card:nth-child(2)  { animation-delay: 0.05s; }
+  .card:nth-child(3)  { animation-delay: 0.08s; }
+  .card:nth-child(4)  { animation-delay: 0.11s; }
+  .card:nth-child(5)  { animation-delay: 0.14s; }
+  .card:nth-child(6)  { animation-delay: 0.17s; }
+  .card:nth-child(n+7){ animation-delay: 0.20s; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+  .card:hover::before { opacity: 1; }
+
+  /* accent colors by category */
+  .card[data-cat="world"]    { --card-accent: var(--accent3); }
+  .card[data-cat="business"] { --card-accent: var(--accent2); }
+  .card[data-cat="politics"] { --card-accent: var(--accent); }
+  .card[data-cat="tech"]     { --card-accent: #8b7cf8; }
+
+  .card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .cat-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 99px;
+    font-family: var(--font-mono); font-size: 0.63rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    font-weight: 500;
+    border: 1px solid currentColor;
+  }
+  .cat-badge.world    { color: var(--accent3); background: rgba(74,127,181,0.08); }
+  .cat-badge.business { color: var(--accent2); background: rgba(91,140,110,0.08); }
+  .cat-badge.politics { color: var(--accent);  background: rgba(200,169,110,0.08); }
+  .cat-badge.tech     { color: #8b7cf8;        background: rgba(139,124,248,0.08); }
+
+  .source-tag {
+    font-family: var(--font-mono); font-size: 0.63rem;
+    color: var(--text-faint); letter-spacing: 0.06em;
+  }
+
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 1.02rem; font-weight: 700;
+    line-height: 1.32; color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .card-summary {
+    font-size: 0.84rem; color: var(--text-dim);
+    line-height: 1.6; flex: 1;
+  }
+
+  .card-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-top: 4px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .card-date {
+    font-family: var(--font-mono); font-size: 0.67rem;
+    color: var(--text-faint);
+  }
+  .read-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; font-size: 0.78rem; font-weight: 500;
+    color: var(--accent); letter-spacing: 0.01em;
+    transition: gap var(--transition), opacity var(--transition);
+  }
+  .read-link:hover { gap: 8px; }
+  .read-link svg { flex-shrink: 0; }
+
+  /* ── LOADING STATE ── */
+  #loadingState {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 20px;
+    padding: 80px 20px; text-align: center;
+  }
+  .spinner {
+    width: 42px; height: 42px; position: relative;
+  }
+  .spinner::before, .spinner::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%; border: 2px solid transparent;
+  }
+  .spinner::before {
+    border-top-color: var(--accent);
+    animation: spin 0.9s linear infinite;
+  }
+  .spinner::after {
+    border-bottom-color: var(--accent2);
+    animation: spin 1.4s linear infinite reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: var(--font-head); font-style: italic;
+    font-size: 1.1rem; color: var(--text-dim);
+  }
+  .loading-sub {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--text-faint); letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── ERROR / EMPTY ── */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    display: none; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .empty-icon {
+    font-size: 2.8rem; opacity: 0.25; line-height: 1;
+  }
+  .empty-title {
+    font-family: var(--font-head); font-size: 1.25rem;
+    color: var(--text-dim); font-style: italic;
+  }
+  .empty-msg { font-size: 0.85rem; color: var(--text-faint); max-width: 340px; }
+
+  /* ── REFRESH BTN ── */
+  .refresh-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 20px; border-radius: 99px;
+    background: transparent; border: 1px solid var(--border2);
+    color: var(--text-dim); font-family: var(--font-body); font-size: 0.82rem;
+    cursor: pointer; transition: all var(--transition); margin-top: 6px;
+  }
+  .refresh-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+  .refresh-btn.spinning svg { animation: spin 0.7s linear infinite; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 28px;
+    text-align: center;
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--text-faint); letter-spacing: 0.06em;
+    line-height: 1.8;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .header-inner { padding: 0 16px; }
+    .hero-band { padding: 32px 16px 28px; }
+    .filter-bar, main { padding-inline: 16px; }
+    .news-grid { grid-template-columns: 1fr; }
+    .logo-sub, .logo-divider { display: none; }
+  }
+
+  /* ── ERROR TOAST ── */
+  #toastWrap {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 10px 16px; border-radius: var(--radius-sm);
+    background: var(--surface2); border: 1px solid var(--border2);
+    font-size: 0.78rem; color: var(--text-dim);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    animation: toastIn 0.3s ease both;
+    max-width: 300px;
+  }
+  .toast.error { border-color: rgba(192,57,43,0.4); color: #e07060; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <span class="logo-text">میزان</span>
+    </a>
+    <div class="logo-divider"></div>
+    <span class="logo-sub">Mizan News</span>
+
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search headlines…" autocomplete="off" />
+    </div>
+
+    <div class="header-stats">
+      <div class="live-dot"></div>
+      <span id="articleCount">—</span> articles
+    </div>
+
+    <button class="refresh-btn" id="refreshBtn" title="Refresh feeds">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+      </svg>
+      Refresh
+    </button>
+  </div>
+</header>
+
+<!-- HERO BAND -->
+<div class="hero-band">
+  <div class="hero-tagline">Halal · Balanced · Trustworthy</div>
+  <h1 class="hero-title">World news, <em>clearly told</em></h1>
+  <p class="hero-desc">A curated aggregator of world affairs, politics &amp; economy — filtered for focus, free from noise.</p>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="world">World</button>
+  <button class="filter-btn" data-filter="business">Business</button>
+  <button class="filter-btn" data-filter="politics">Politics</button>
+  <button class="filter-btn" data-filter="tech">Tech</button>
+</div>
+
+<!-- MAIN -->
+<main>
+  <div id="loadingState">
+    <div class="spinner"></div>
+    <div class="loading-text">Gathering today's news…</div>
+    <div class="loading-sub">Connecting to RSS feeds</div>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">📡</div>
+    <div class="empty-title">No articles found</div>
+    <div class="empty-msg">Try adjusting your search or filter, or refresh to re-fetch the latest feeds.</div>
+  </div>
+
+  <div id="gridContainer" style="display:none">
+    <div class="section-row">
+      <span class="section-label">Latest Articles</span>
+      <div class="section-line"></div>
+      <span class="section-count" id="visibleCount"></span>
+    </div>
+    <div class="news-grid" id="newsGrid"></div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div>Mizan News — halal aggregator · sources: BBC World News, BBC Business, Reuters World, Al Jazeera</div>
+  <div style="margin-top:4px">All articles © their respective publishers · This site does not store any data</div>
+</footer>
+
+<!-- TOAST CONTAINER -->
+<div id="toastWrap"></div>
+
+<script>
+/* ────────────────────────────────────────────────
+   MIZAN NEWS — full client-side RSS aggregator
+   No backend · No paid APIs · CORS proxy fallback
+   ──────────────────────────────────────────────── */
+
+// ── CONFIG ──────────────────────────────────────
+const CORS_PROXIES = [
+  'https://api.allorigins.win/raw?url=',
+  'https://corsproxy.io/?',
+  'https://cors.eu.org/',
+];
+
+const FEEDS = [
+  {
+    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+    source: 'BBC World',
+    defaultCat: 'world',
+  },
+  {
+    url: 'https://feeds.bbci.co.uk/news/business/rss.xml',
+    source: 'BBC Business',
+    defaultCat: 'business',
+  },
+  {
+    url: 'https://feeds.bbci.co.uk/news/politics/rss.xml',
+    source: 'BBC Politics',
+    defaultCat: 'politics',
+  },
+  {
+    url: 'https://feeds.bbci.co.uk/news/technology/rss.xml',
+    source: 'BBC Tech',
+    defaultCat: 'tech',
+  },
+  {
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
+    source: 'NY Times',
+    defaultCat: 'world',
+  },
+  {
+    url: 'https://feeds.reuters.com/reuters/worldNews',
+    source: 'Reuters',
+    defaultCat: 'world',
+  },
+];
+
+// ── HALAL / RELEVANCE FILTER ─────────────────────
+// Block categories / keywords that are irrelevant or haram
+const BLOCK_KEYWORDS = [
+  'casino','gambling','bet','betting','lottery','alcohol','beer','wine','spirits',
+  'porn','nude','naked','explicit','adult','sex tape',
+  'nfl','nba','nhl','mlb','premier league','la liga','bundesliga','serie a',
+  'celebrity gossip','box office','oscars','grammy','emmy','bafta',
+  'horoscope','astrology',
+];
+
+const ALLOWED_CATS = ['world','business','politics','tech'];
+
+function isHalal(title, description, cat) {
+  const text = (title + ' ' + description).toLowerCase();
+  for (const kw of BLOCK_KEYWORDS) {
+    if (text.includes(kw)) return false;
+  }
+  return true;
+}
+
+// ── CATEGORY CLASSIFIER ──────────────────────────
+const CAT_KEYWORDS = {
+  politics:  ['parliament','congress','senate','president','minister','government',
+               'election','vote','policy','legislation','white house','nato','un ',
+               'united nations','diplomat','treaty','sanction','cabinet'],
+  business:  ['economy','gdp','inflation','stock','market','trade','bank','finance',
+               'investment','oil','energy','budget','treasury','imf','world bank',
+               'revenue','profit','supply chain','recession'],
+  tech:      ['ai ','artificial intelligence','tech','software','hardware','cyber',
+               'hacker','data','quantum','startup','silicon','algorithm','robot',
+               'machine learning','5g','space','satellite','climate tech'],
+  world:     ['war','conflict','peace','crisis','refugees','un ','nato','africa',
+               'asia','europe','middle east','latin america','un security',
+               'humanitarian','earthquake','flood','disaster','migration'],
+};
+
+function classifyArticle(title, description, defaultCat) {
+  const text = (title + ' ' + description).toLowerCase();
+  const scores = {};
+  for (const [cat, kws] of Object.entries(CAT_KEYWORDS)) {
+    scores[cat] = kws.filter(kw => text.includes(kw)).length;
+  }
+  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+  if (best && best[1] > 0) return best[0];
+  return defaultCat;
+}
+
+// ── TEXT UTILS ────────────────────────────────────
+function stripHtml(html) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html || '';
+  return tmp.textContent || tmp.innerText || '';
+}
+
+function extractSummary(desc, maxChars = 200) {
+  const clean = stripHtml(desc).replace(/\s+/g, ' ').trim();
+  // Split on '. ' or '! ' to get sentences
+  const sentences = clean.split(/(?<=[.!?])\s+/);
+  let summary = '';
+  for (const s of sentences) {
+    if ((summary + s).length > maxChars) break;
+    summary += (summary ? ' ' : '') + s;
+  }
+  if (!summary) summary = clean.slice(0, maxChars);
+  return summary.replace(/\.$/, '').trim() + (summary.length < clean.length ? '…' : '');
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '';
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  } catch { return ''; }
+}
+
+// ── RSS PARSER ────────────────────────────────────
+function parseRSS(xmlText, feed) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'text/xml');
+  const items = Array.from(doc.querySelectorAll('item'));
+  const articles = [];
+
+  for (const item of items) {
+    const title = item.querySelector('title')?.textContent?.trim() || '';
+    const link  = item.querySelector('link')?.textContent?.trim()
+                || item.querySelector('link')?.nextSibling?.textContent?.trim()
+                || '';
+    const desc  = item.querySelector('description')?.textContent?.trim() || '';
+    const pub   = item.querySelector('pubDate')?.textContent?.trim()
+                || item.querySelector('dc\\:date')?.textContent?.trim() || '';
+    const guid  = item.querySelector('guid')?.textContent?.trim() || link;
+
+    if (!title || !link) continue;
+
+    const cat = classifyArticle(title, desc, feed.defaultCat);
+    if (!isHalal(title, desc, cat)) continue;
+
+    articles.push({
+      id:      guid,
+      title,
+      link,
+      summary: extractSummary(desc),
+      date:    pub,
+      source:  feed.source,
+      cat,
+    });
+  }
+  return articles;
+}
+
+// ── CORS FETCH WITH FALLBACK ───────────────────────
+async function fetchWithProxy(url, proxyIndex = 0) {
+  if (proxyIndex >= CORS_PROXIES.length) {
+    throw new Error('All proxies exhausted for: ' + url);
+  }
+  const proxyUrl = CORS_PROXIES[proxyIndex] + encodeURIComponent(url);
+  try {
+    const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (!text.includes('<rss') && !text.includes('<feed') && !text.includes('<item')) {
+      throw new Error('Not a valid RSS response');
+    }
+    return text;
+  } catch (err) {
+    // Try next proxy silently
+    return fetchWithProxy(url, proxyIndex + 1);
+  }
+}
+
+// ── STATE ─────────────────────────────────────────
+let allArticles = [];
+let activeFilter = 'all';
+let searchQuery = '';
+let isLoading = false;
+
+// ── FETCH ALL FEEDS ───────────────────────────────
+async function fetchAllFeeds() {
+  if (isLoading) return;
+  isLoading = true;
+  setLoading(true);
+  allArticles = [];
+
+  const results = await Promise.allSettled(
+    FEEDS.map(feed =>
+      fetchWithProxy(feed.url)
+        .then(xml => parseRSS(xml, feed))
+        .catch(err => { showToast(`${feed.source}: ${err.message}`, true); return []; })
+    )
+  );
+
+  for (const r of results) {
+    if (r.status === 'fulfilled' && r.value.length) {
+      allArticles.push(...r.value);
+    }
+  }
+
+  // Deduplicate by id, then sort newest first
+  const seen = new Set();
+  allArticles = allArticles
+    .filter(a => { if (seen.has(a.id)) return false; seen.add(a.id); return true; })
+    .sort((a, b) => {
+      const da = a.date ? new Date(a.date) : 0;
+      const db = b.date ? new Date(b.date) : 0;
+      return db - da;
+    });
+
+  isLoading = false;
+  setLoading(false);
+  renderArticles();
+  document.getElementById('articleCount').textContent = allArticles.length;
+}
+
+// ── RENDER ────────────────────────────────────────
+function renderArticles() {
+  const grid = document.getElementById('newsGrid');
+  const gridContainer = document.getElementById('gridContainer');
+  const emptyState = document.getElementById('emptyState');
+
+  const q = searchQuery.toLowerCase().trim();
+  const filtered = allArticles.filter(a => {
+    const catMatch = activeFilter === 'all' || a.cat === activeFilter;
+    const qMatch = !q || a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q);
+    return catMatch && qMatch;
+  });
+
+  if (filtered.length === 0) {
+    gridContainer.style.display = 'none';
+    emptyState.style.display = 'flex';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  gridContainer.style.display = 'block';
+  document.getElementById('visibleCount').textContent = `${filtered.length} article${filtered.length !== 1 ? 's' : ''}`;
+
+  grid.innerHTML = filtered.map(a => cardHTML(a)).join('');
+}
+
+function cardHTML(a) {
+  const catLabel = { world: '🌐 World', business: '📈 Business', politics: '🏛 Politics', tech: '💡 Tech' }[a.cat] || a.cat;
+  const date = formatDate(a.date);
+
+  return `
+    <div class="card" data-cat="${a.cat}">
+      <div class="card-top">
+        <span class="cat-badge ${a.cat}">${catLabel}</span>
+        <span class="source-tag">${escHtml(a.source)}</span>
+      </div>
+      <div class="card-title">${escHtml(a.title)}</div>
+      <div class="card-summary">${escHtml(a.summary)}</div>
+      <div class="card-footer">
+        <span class="card-date">${date}</span>
+        <a href="${escHtml(a.link)}" target="_blank" rel="noopener noreferrer" class="read-link">
+          Read source
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>`;
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ── UI STATE ──────────────────────────────────────
+function setLoading(on) {
+  document.getElementById('loadingState').style.display = on ? 'flex' : 'none';
+  if (on) {
+    document.getElementById('gridContainer').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'none';
+  }
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.toggle('spinning', on);
+}
+
+// ── TOAST ─────────────────────────────────────────
+function showToast(msg, isError = false) {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (isError ? ' error' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+// ── EVENT LISTENERS ───────────────────────────────
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderArticles();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderArticles();
+  });
+});
+
+document.getElementById('refreshBtn').addEventListener('click', fetchAllFeeds);
+
+// ── INIT ─────────────────────────────────────────
+fetchAllFeeds();
+</script>
+</body>
+</html>
